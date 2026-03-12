@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Santhanam M — SAP ABAP Developer</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a08;
+    --surface: #111110;
+    --border: #222220;
+    --accent: #c8f542;
+    --accent2: #42b4f5;
+    --text: #e8e6df;
+    --muted: #666660;
+    --card: #15150f;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed;
+    top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.1s ease;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    position: fixed;
+    top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9998;
+    transition: all 0.15s ease;
+    opacity: 0.5;
+  }
+
+  /* Noise overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    opacity: 0.025;
+    pointer-events: none;
+    z-index: 9997;
+  }
+
+  /* Navigation */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 48px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,10,8,0.85);
+    backdrop-filter: blur(12px);
+  }
+
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: -0.5px;
+    color: var(--accent);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 36px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--accent); }
+
+  .nav-badge {
+    background: var(--accent);
+    color: #0a0a08;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 2px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* Hero */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding-top: 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(200,245,66,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(200,245,66,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+  }
+
+  .hero-left {
+    padding: 80px 48px 80px 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--accent);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.2s;
+  }
+
+  .hero-tag::before {
+    content: '';
+    width: 24px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .hero-name {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(52px, 7vw, 96px);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -3px;
+    margin-bottom: 8px;
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards 0.35s;
+  }
+
+  .hero-name span {
+    color: var(--accent);
+    font-family: 'Instrument Serif', serif;
+    font-weight: 400;
+    font-style: italic;
+    font-size: 0.9em;
+    display: block;
+  }
+
+  .hero-role {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards 0.5s;
+  }
+
+  .hero-desc {
+    max-width: 420px;
+    color: #a0a090;
+    font-size: 14px;
+    line-height: 1.8;
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards 0.65s;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 16px;
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards 0.8s;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #0a0a08;
+    padding: 14px 32px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: none;
+    cursor: none;
+    transition: all 0.2s;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(200,245,66,0.25);
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--text);
+    padding: 14px 32px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: 1px solid var(--border);
+    cursor: none;
+    transition: all 0.2s;
+  }
+
+  .btn-outline:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .hero-right {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 80px;
+  }
+
+  .hero-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 32px;
+    width: 100%;
+    max-width: 340px;
+    position: relative;
+    opacity: 0;
+    animation: fadeLeft 0.8s ease forwards 0.9s;
+  }
+
+  .hero-card::before {
+    content: '';
+    position: absolute;
+    top: -1px; left: 20px; right: 20px;
+    height: 2px;
+    background: var(--accent);
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    margin-bottom: 24px;
+  }
+
+  .stat-item {
+    background: var(--card);
+    padding: 20px 16px;
+  }
+
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-label {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .contact-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .contact-list li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    color: #888880;
+  }
+
+  .contact-list li span:first-child {
+    color: var(--accent);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    min-width: 60px;
+    text-transform: uppercase;
+  }
+
+  .contact-list a {
+    color: #888880;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .contact-list a:hover { color: var(--accent); }
+
+  /* Scroll indicator */
+  .scroll-line {
+    position: absolute;
+    bottom: 40px;
+    left: 48px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 1.2s;
+  }
+
+  .scroll-line::after {
+    content: '';
+    width: 60px;
+    height: 1px;
+    background: var(--muted);
+    animation: expandLine 1.5s ease forwards 1.5s;
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+
+  @keyframes expandLine {
+    to { transform: scaleX(1); }
+  }
+
+  /* Sections */
+  section {
+    padding: 100px 48px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 24px;
+    margin-bottom: 64px;
+  }
+
+  .section-num {
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(32px, 4vw, 52px);
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    line-height: 1;
+  }
+
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Skills */
+  #skills {
+    border-top: 1px solid var(--border);
+  }
+
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+  }
+
+  .skill-card {
+    background: var(--card);
+    padding: 36px 28px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.2s;
+  }
+
+  .skill-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 0; height: 2px;
+    background: var(--accent);
+    transition: width 0.3s ease;
+  }
+
+  .skill-card:hover::after { width: 100%; }
+  .skill-card:hover { background: #1a1a14; }
+
+  .skill-icon {
+    font-size: 24px;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  .skill-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: var(--text);
+  }
+
+  .skill-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* Projects */
+  #projects {
+    border-top: 1px solid var(--border);
+  }
+
+  .projects-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    background: var(--border);
+  }
+
+  .project-item {
+    background: var(--card);
+    padding: 40px;
+    display: grid;
+    grid-template-columns: 1fr 2fr auto;
+    gap: 48px;
+    align-items: start;
+    transition: background 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .project-item::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 0;
+    background: var(--accent);
+    transition: width 0.2s;
+  }
+
+  .project-item:hover { background: #161610; }
+  .project-item:hover::before { width: 3px; }
+
+  .project-period {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    margin-top: 4px;
+  }
+
+  .project-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 12px;
+  }
+
+  .project-subtitle {
+    font-size: 12px;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .project-body {
+    font-size: 13px;
+    color: #888880;
+    line-height: 1.7;
+    margin-bottom: 16px;
+  }
+
+  .feature-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .feature-list li {
+    font-size: 12px;
+    color: #777770;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .feature-list li::before {
+    content: '→';
+    color: var(--accent);
+    font-size: 11px;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+
+  .project-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 16px;
+  }
+
+  .tag {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 10px;
+    padding: 4px 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .project-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 64px;
+    font-weight: 800;
+    color: var(--border);
+    line-height: 1;
+    align-self: center;
+  }
+
+  /* Experience */
+  #experience {
+    border-top: 1px solid var(--border);
+  }
+
+  .exp-item {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 48px;
+    padding: 48px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .exp-item:first-of-type { padding-top: 0; }
+
+  .exp-left {
+    position: relative;
+  }
+
+  .exp-period {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    margin-bottom: 12px;
+  }
+
+  .exp-company {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+
+  .exp-type {
+    display: inline-block;
+    background: rgba(200,245,66,0.1);
+    color: var(--accent);
+    font-size: 10px;
+    padding: 3px 8px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+
+  .exp-role {
+    font-family: 'Syne', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    letter-spacing: -0.5px;
+  }
+
+  .exp-desc {
+    font-size: 13px;
+    color: #888880;
+    line-height: 1.8;
+  }
+
+  /* Education */
+  #education {
+    border-top: 1px solid var(--border);
+  }
+
+  .edu-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+  }
+
+  .edu-card {
+    background: var(--card);
+    padding: 36px;
+    position: relative;
+  }
+
+  .edu-year {
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .edu-degree {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    letter-spacing: -0.3px;
+    line-height: 1.2;
+  }
+
+  .edu-field {
+    font-size: 12px;
+    color: var(--accent);
+    margin-bottom: 16px;
+    letter-spacing: 0.05em;
+  }
+
+  .edu-school {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* Certificates */
+  #certificates {
+    border-top: 1px solid var(--border);
+  }
+
+  .cert-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1px;
+    background: var(--border);
+  }
+
+  .cert-card {
+    background: var(--card);
+    padding: 40px;
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+    transition: background 0.2s;
+  }
+
+  .cert-card:hover { background: #1a1a14; }
+
+  .cert-icon-wrap {
+    width: 48px;
+    height: 48px;
+    background: rgba(200,245,66,0.08);
+    border: 1px solid rgba(200,245,66,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .cert-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    letter-spacing: -0.3px;
+  }
+
+  .cert-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .cert-year {
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+  }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 60px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-left {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -1px;
+  }
+
+  .footer-left span { color: var(--accent); }
+
+  .footer-links {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+  }
+
+  .footer-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover { color: var(--accent); }
+
+  .footer-copy {
+    font-size: 11px;
+    color: var(--border);
+    letter-spacing: 0.08em;
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeLeft {
+    from { opacity: 0; transform: translateX(30px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  /* Intersection observer */
+  .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* Marquee strip */
+  .marquee-section {
+    overflow: hidden;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 0;
+    background: var(--card);
+  }
+
+  .marquee-inner {
+    display: flex;
+    gap: 0;
+    animation: marquee 20s linear infinite;
+    width: max-content;
+  }
+
+  .marquee-item {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0 32px;
+    color: var(--muted);
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+  }
+
+  .marquee-item::after {
+    content: '✦';
+    color: var(--accent);
+    font-size: 8px;
+  }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    nav { padding: 20px 24px; }
+    .nav-links { display: none; }
+    .hero { grid-template-columns: 1fr; }
+    .hero-right { display: none; }
+    section { padding: 64px 24px; }
+    .skills-grid { grid-template-columns: 1fr 1fr; }
+    .project-item { grid-template-columns: 1fr; gap: 16px; }
+    .project-num { display: none; }
+    .exp-item { grid-template-columns: 1fr; gap: 16px; }
+    .edu-grid { grid-template-columns: 1fr; }
+    .cert-grid { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 24px; text-align: center; }
+    .footer-links { flex-wrap: wrap; justify-content: center; }
+    .hero-left { padding: 80px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">SM.</div>
+  <ul class="nav-links">
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#education">Education</a></li>
+  </ul>
+  <div class="nav-badge">Open to Work</div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-left">
+    <div class="hero-tag">SAP ABAP Developer</div>
+    <h1 class="hero-name">
+      SANTHANAM
+      <span>Manickam</span>
+    </h1>
+    <p class="hero-role">// Backend &amp; Technical Consultant</p>
+    <p class="hero-desc">
+      Motivated SAP ABAP developer with hands-on training in ABAP development, enhancement frameworks, and debugging tools. Building program logic that bridges technical precision with real-world business requirements.
+    </p>
+    <div class="hero-cta">
+      <a href="mailto:santhanam196708@gmail.com" class="btn-primary">Get In Touch</a>
+      <a href="#projects" class="btn-outline">View Projects</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-card">
+      <div class="stat-grid">
+        <div class="stat-item">
+          <div class="stat-num">2+</div>
+          <div class="stat-label">SAP Projects</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">1</div>
+          <div class="stat-label">Internship</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">2</div>
+          <div class="stat-label">Certificates</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">3yr</div>
+          <div class="stat-label">Study Track</div>
+        </div>
+      </div>
+      <ul class="contact-list">
+        <li><span>Email</span> <a href="mailto:santhanam196708@gmail.com">santhanam196708@gmail.com</a></li>
+        <li><span>Phone</span> <span>+91 63802 27538</span></li>
+        <li><span>City</span> <span>Coimbatore, India</span></li>
+        <li><span>LinkedIn</span> <a href="#">Profile ↗</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="scroll-line">Scroll to explore</div>
+</div>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-inner">
+    <div class="marquee-item">SAP ABAP</div>
+    <div class="marquee-item">Data Dictionary</div>
+    <div class="marquee-item">Open SQL</div>
+    <div class="marquee-item">ALV Reports</div>
+    <div class="marquee-item">Smart Forms</div>
+    <div class="marquee-item">Adobe Forms</div>
+    <div class="marquee-item">BDC / BAPI / LSMW</div>
+    <div class="marquee-item">OO ABAP</div>
+    <div class="marquee-item">Entity Framework Core</div>
+    <div class="marquee-item">Backend Development</div>
+    <!-- Duplicate for seamless loop -->
+    <div class="marquee-item">SAP ABAP</div>
+    <div class="marquee-item">Data Dictionary</div>
+    <div class="marquee-item">Open SQL</div>
+    <div class="marquee-item">ALV Reports</div>
+    <div class="marquee-item">Smart Forms</div>
+    <div class="marquee-item">Adobe Forms</div>
+    <div class="marquee-item">BDC / BAPI / LSMW</div>
+    <div class="marquee-item">OO ABAP</div>
+    <div class="marquee-item">Entity Framework Core</div>
+    <div class="marquee-item">Backend Development</div>
+  </div>
+</div>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-header reveal">
+    <span class="section-num">01 —</span>
+    <h2 class="section-title">Technical Skills</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="skills-grid">
+    <div class="skill-card reveal">
+      <span class="skill-icon">🗄️</span>
+      <div class="skill-name">Data Dictionary (DDIC)</div>
+      <div class="skill-desc">Tables, Data Elements, Domains, Views, Search Help — the foundation of SAP data modeling.</div>
+    </div>
+    <div class="skill-card reveal reveal-delay-1">
+      <span class="skill-icon">📋</span>
+      <div class="skill-name">Internal Tables</div>
+      <div class="skill-desc">Expert handling of Standard, Sorted, and Hashed table types with Work Areas for performant data processing.</div>
+    </div>
+    <div class="skill-card reveal reveal-delay-2">
+      <span class="skill-icon">🔍</span>
+      <div class="skill-name">Open SQL</div>
+      <div class="skill-desc">Joins, Subqueries, Aggregations — crafting efficient database queries for complex business logic.</div>
+    </div>
+    <div class="skill-card reveal">
+      <span class="skill-icon">📊</span>
+      <div class="skill-name">ALV Reports</div>
+      <div class="skill-desc">Interactive reporting using REUSE_ALV_GRID_DISPLAY with custom user interactions and events.</div>
+    </div>
+    <div class="skill-card reveal reveal-delay-1">
+      <span class="skill-icon">📄</span>
+      <div class="skill-name">Forms &amp; Output</div>
+      <div class="skill-desc">SAP Smart Forms for print preview and Adobe Forms for professional PDF output generation.</div>
+    </div>
+    <div class="skill-card reveal reveal-delay-2">
+      <span class="skill-icon">🔄</span>
+      <div class="skill-name">Data Migration</div>
+      <div class="skill-desc">BDC, BAPI, and LSMW techniques for migrating and transforming data between SAP systems.</div>
+    </div>
+    <div class="skill-card reveal">
+      <span class="skill-icon">🧱</span>
+      <div class="skill-name">OO ABAP</div>
+      <div class="skill-desc">Object-Oriented ABAP including Classes, Methods, and Inheritance for maintainable code architecture.</div>
+    </div>
+    <div class="skill-card reveal reveal-delay-1">
+      <span class="skill-icon">⚙️</span>
+      <div class="skill-name">Entity Framework Core</div>
+      <div class="skill-desc">Database CRUD operations using EF Core with stored procedures for backend ERP development.</div>
+    </div>
+    <div class="skill-card reveal reveal-delay-2">
+      <span class="skill-icon">🧠</span>
+      <div class="skill-name">AI &amp; Data Science</div>
+      <div class="skill-desc">B.Tech foundation in Artificial Intelligence and Data Science, bringing analytical thinking to SAP solutions.</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-header reveal">
+    <span class="section-num">02 —</span>
+    <h2 class="section-title">Projects</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="projects-list">
+    <div class="project-item reveal">
+      <div>
+        <div class="project-period">Dec 2025 – Jan 2026</div>
+      </div>
+      <div>
+        <div class="project-subtitle">SAP ABAP · Sales Order</div>
+        <div class="project-title">SO Details – Interactive ALV Report</div>
+        <p class="project-body">
+          Developed a full-featured Interactive ALV Report in SAP ABAP for displaying Sales Order item details with advanced user interaction and dual print integration through both Smart Form and Adobe Form.
+        </p>
+        <ul class="feature-list">
+          <li>Designed Selection Screen with Creation Date range and Created By filters</li>
+          <li>Integrated Smart Form for print preview workflows</li>
+          <li>Integrated Adobe Form for professional PDF output generation</li>
+          <li>Built interactive ALV grid with custom toolbar and event handling</li>
+        </ul>
+        <div class="project-tags">
+          <span class="tag">SAP ABAP</span>
+          <span class="tag">ALV Grid</span>
+          <span class="tag">Smart Forms</span>
+          <span class="tag">Adobe Forms</span>
+          <span class="tag">Open SQL</span>
+        </div>
+      </div>
+      <div class="project-num">01</div>
+    </div>
+
+    <div class="project-item reveal">
+      <div>
+        <div class="project-period">Feb 2026 – Mar 2026</div>
+      </div>
+      <div>
+        <div class="project-subtitle">SAP ABAP · Data Management</div>
+        <div class="project-title">Student Profile Information Management System</div>
+        <p class="project-body">
+          A complete student data management system built in SAP ABAP with full CRUD operations, file handling capabilities, and a structured, multi-block selection screen for intuitive data access.
+        </p>
+        <ul class="feature-list">
+          <li>Student data creation and maintenance with validation logic</li>
+          <li>Display, Modify, and Delete student records with authorization checks</li>
+          <li>File Upload and Download functionality supporting CSV and Excel formats</li>
+          <li>Structured Selection Screen with multiple organized blocks</li>
+        </ul>
+        <div class="project-tags">
+          <span class="tag">SAP ABAP</span>
+          <span class="tag">DDIC</span>
+          <span class="tag">File I/O</span>
+          <span class="tag">Internal Tables</span>
+          <span class="tag">Selection Screen</span>
+        </div>
+      </div>
+      <div class="project-num">02</div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-header reveal">
+    <span class="section-num">03 —</span>
+    <h2 class="section-title">Experience</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="exp-item reveal">
+    <div class="exp-left">
+      <div class="exp-period">May 2025 – Jul 2025</div>
+      <div class="exp-company">Finefix Infotech<br>Private Limited</div>
+      <div class="exp-type">Internship</div>
+    </div>
+    <div>
+      <div class="exp-role">Backend Developer — Garments ERP</div>
+      <p class="exp-desc">
+        Worked as a backend developer on a Garments ERP system, gaining hands-on experience with database design and backend integration patterns. Responsible for implementing database tables, stored procedures, and Entity Framework Core CRUD operations to support core ERP business workflows in the garment industry domain.
+      </p>
+      <div class="project-tags" style="margin-top:16px">
+        <span class="tag">SQL Database</span>
+        <span class="tag">Stored Procedures</span>
+        <span class="tag">Entity Framework Core</span>
+        <span class="tag">CRUD Operations</span>
+        <span class="tag">ERP Systems</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+  <div class="section-header reveal">
+    <span class="section-num">04 —</span>
+    <h2 class="section-title">Education</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="edu-grid">
+    <div class="edu-card reveal">
+      <div class="edu-year">2022 — 2025</div>
+      <div class="edu-degree">B.Tech</div>
+      <div class="edu-field">Artificial Intelligence &amp; Data Science</div>
+      <div class="edu-school">Bannari Amman Institute of Technology<br>Sathyamangalam</div>
+    </div>
+    <div class="edu-card reveal reveal-delay-1">
+      <div class="edu-year">2019 — 2022</div>
+      <div class="edu-degree">Diploma</div>
+      <div class="edu-field">Computer Science</div>
+      <div class="edu-school">Sri Ramakrishna Polytechnic College<br>SRPTC · Coimbatore</div>
+    </div>
+    <div class="edu-card reveal reveal-delay-2">
+      <div class="edu-year">2019</div>
+      <div class="edu-degree">SSLC</div>
+      <div class="edu-field">Secondary Education</div>
+      <div class="edu-school">St. Mary's Convent Matric<br>Higher Secondary School</div>
+    </div>
+  </div>
+</section>
+
+<!-- CERTIFICATES -->
+<section id="certificates">
+  <div class="section-header reveal">
+    <span class="section-num">05 —</span>
+    <h2 class="section-title">Certificates</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="cert-grid">
+    <div class="cert-card reveal">
+      <div class="cert-icon-wrap">🏆</div>
+      <div>
+        <div class="cert-title">SAP ABAP</div>
+        <div class="cert-sub">Advanced Business Application Programming</div>
+        <div class="cert-year">2025</div>
+      </div>
+    </div>
+    <div class="cert-card reveal reveal-delay-1">
+      <div class="cert-icon-wrap">💻</div>
+      <div>
+        <div class="cert-title">Backend Developer</div>
+        <div class="cert-sub">Garments ERP — Finefix Infotech Private Limited</div>
+        <div class="cert-year">May – Jul 2025</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-left">Let's build<br><span>something great.</span></div>
+  <ul class="footer-links">
+    <li><a href="mailto:santhanam196708@gmail.com">Email</a></li>
+    <li><a href="tel:+916380227538">Phone</a></li>
+    <li><a href="#">LinkedIn</a></li>
+  </ul>
+  <div class="footer-copy">© 2026 Santhanam M</div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+
+  document.addEventListener('mousemove', e => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    cursor.style.left = mouseX - 6 + 'px';
+    cursor.style.top = mouseY - 6 + 'px';
+  });
+
+  function animateRing() {
+    ringX += (mouseX - ringX - 18) * 0.12;
+    ringY += (mouseY - ringY - 18) * 0.12;
+    ring.style.left = ringX + 'px';
+    ring.style.top = ringY + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.style.transform = 'scale(2.5)');
+    el.addEventListener('mouseleave', () => cursor.style.transform = 'scale(1)');
+  });
+
+  // Intersection observer for reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
